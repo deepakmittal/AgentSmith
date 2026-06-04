@@ -340,7 +340,7 @@ def deploy_service(next_name: str, branch_name: str, repo_path: str, project: st
             cmd_build = [
                 "gcloud", "builds", "submit",
                 "--project", project,
-                "--tag", f"europe-west1-docker.pkg.dev/{project}/cloud-run-source-deploy/caremyplants:latest",
+                "--tag", f"{region}-docker.pkg.dev/{project}/cloud-run-source-deploy/caremyplants/caremyplants:latest",
                 "."
             ]
             res_build = subprocess.run(cmd_build, cwd=repo_path, capture_output=True, text=True)

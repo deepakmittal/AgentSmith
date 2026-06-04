@@ -1,0 +1,42 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: temporal-server
+  labels:
+    cloud.googleapis.com/location: us-central1
+spec:
+  template:
+    metadata:
+      annotations:
+        run.googleapis.com/vpc-access-connector: "" # We might not need this if using unix socket
+        run.googleapis.com/cloudsql-instances: crawler-488903:us-central1:care-my-plants-v2
+    spec:
+      containers:
+      - image: temporalio/auto-setup:latest
+        ports:
+        - containerPort: 8233
+          name: http1
+        env:
+        - name: DB
+          value: mysql8
+        - name: MYSQL_USER
+          value: root
+        - name: MYSQL_PWD
+          value: Summer@69
+        - name: MYSQL_DB
+          value: temporal_db
+        - name: MYSQL_SEEDS
+          value: localhost
+        startupProbe:
+          tcpSocket:
+            port: 8233
+          initialDelaySeconds: 15
+          timeoutSeconds: 240
+          failureThreshold: 3
+          periodSeconds: 240
+      - name: cloud-sql-proxy
+        image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.11.0
+        args:
+          - "--address=0.0.0.0"
+          - "--port=3306"
+          - "crawler-488903:us-central1:care-my-plants-v2"
